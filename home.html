@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Workshop API CRUD</title>
+<style>
+:root {
+    --primary-color: #4361ee;
+    --secondary-color: #3f37c9;
+    --success-color: #4cc9f0;
+    --danger-color: #f72585;
+    --warning-color: #f8961e;
+    --dark-color: #1e293b;
+    --light-color: #f8f9fa;
+    --gray-color: #64748b;
+    --border-radius: 8px;
+    --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    overflow: hidden;
+}
+
+header {
+    background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    text-align: center;
+    padding: 25px 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+header h1 {
+    font-size: 2.2rem;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+header p {
+    opacity: 0.9;
+    font-size: 1.1rem;
+    margin-top: 8px;
+}
+
+.content {
+    padding: 30px;
+}
+
+h2 {
+    color: var(--dark-color);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--primary-color);
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+}
+
+h2:before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 28px;
+    background: var(--primary-color);
+    border-radius: 4px;
+    margin-right: 12px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+    max-width: 500px;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+input[type="text"], 
+input[type="number"] {
+    padding: 14px;
+    border: 2px solid #ddd;
+    border-radius: var(--border-radius);
+    font-size: 16px;
+    transition: var(--transition);
+    width: 100%;
+    max-width: 300px;
+}
+
+input[type="text"]:focus, 
+input[type="number"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+}
+
+button {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(67, 97, 238, 0.3);
+}
+
+button:hover {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(67, 97, 238, 0.4);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+button.add-btn {
+    background: var(--success-color);
+    box-shadow: 0 2px 4px rgba(76, 201, 240, 0.3);
+}
+
+button.add-btn:hover {
+    background: #3ab0df;
+    box-shadow: 0 4px 8px rgba(76, 201, 240, 0.4);
+}
+
+button.update-btn {
+    background: var(--warning-color);
+    box-shadow: 0 2px 4px rgba(248, 150, 30, 0.3);
+}
+
+button.update-btn:hover {
+    background: #e08612;
+    box-shadow: 0 4px 8px rgba(248, 150, 30, 0.4);
+}
+
+button.delete-btn {
+    background: var(--danger-color);
+    box-shadow: 0 2px 4px rgba(247, 37, 133, 0.3);
+}
+
+button.delete-btn:hover {
+    background: #e51e6b;
+    box-shadow: 0 4px 8px rgba(247, 37, 133, 0.4);
+}
+
+button.edit-btn {
+    background: #4895ef;
+    box-shadow: 0 2px 4px rgba(72, 149, 239, 0.3);
+}
+
+button.edit-btn:hover {
+    background: #3a83e0;
+    box-shadow: 0 4px 8px rgba(72, 149, 239, 0.4);
+}
+
+hr {
+    margin: 35px 0;
+    border: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #ddd, transparent);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-shadow: var(--box-shadow);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+th, td {
+    padding: 16px 15px;
+    text-align: left;
+}
+
+th {
+    background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 14px;
+}
+
+tr {
+    border-bottom: 1px solid #eee;
+    transition: var(--transition);
+}
+
+tr:hover {
+    background-color: #f8fbff;
+    transform: scale(1.005);
+}
+
+tr:nth-child(even) {
+    background-color: #f9fbfd;
+}
+
+tr:last-child {
+    border-bottom: none;
+}
+
+td:last-child {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.status-active {
+    background: rgba(76, 201, 240, 0.15);
+    color: var(--success-color);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+    }
+    
+    input[type="text"], 
+    input[type="number"] {
+        max-width: 100%;
+    }
+    
+    .content {
+        padding: 20px;
+    }
+    
+    table {
+        font-size: 14px;
+    }
+    
+    th, td {
+        padding: 12px 10px;
+    }
+    
+    td:last-child {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+/* Animation for new items */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+tr.new-item {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Loading indicator */
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: var(--gray-color);
+    font-style: italic;
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray-color);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    opacity: 0.7;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--gray-color);
+    font-size: 14px;
+    border-top: 1px solid #eee;
+    margin-top: 20px;
+}
+
+/* Icons using Unicode symbols */
+.icon::before {
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.add-icon::before { content: "✚"; }
+.edit-icon::before { content: "✎"; }
+.delete-icon::before { content: "✖"; }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>ระบบจัดการสินค้า</h1>
+        <p>เพิ่ม แก้ไข และลบข้อมูลสินค้าได้อย่างสะดวก</p>
+    </header>
+    
+    <div class="content">
+        <h2><span class="icon add-icon"></span>เพิ่ม / แก้ไข สินค้า</h2>
+        
+        <input type="hidden" id="id">
+        <div class="form-row">
+            <input type="text" id="name" placeholder="ชื่อสินค้า" class="form-control">
+            <input type="number" id="price" placeholder="ราคา" class="form-control">
+        </div>
+        <div class="form-row">
+            <button onclick="addProduct()" class="add-btn"><span class="icon add-icon"></span>เพิ่มสินค้า</button>
+            <button onclick="updateProduct()" class="update-btn"><span class="icon edit-icon"></span>แก้ไขสินค้า</button>
+        </div>
+
+        <hr>
+
+        <h2><span class="icon"></span>รายการสินค้า</h2>
+        <table border="1" id="productTable">
+            <tr>
+                <th>ID</th>
+                <th>ชื่อสินค้า</th>
+                <th>ราคา</th>
+                <th>เวลา</th>
+                <th>จัดการ</th>
+            </tr>
+        </table>
+    </div>
+    
+    <footer>
+        <p>© 2026 Workshop API CRUD System | สร้างด้วย ❤️ และ JavaScript</p>
+    </footer>
+</div>
+
+<script>
+const api = "https://hosting.udru.ac.th/~it65040233116/workshop_api/api/products.php";
+
+function loadProducts() {
+    fetch(api)
+    .then(res => res.json())
+    .then(data => {
+        let table = document.getElementById("productTable");
+        table.innerHTML = `
+        <tr>
+            <th>ID</th>
+            <th>ชื่อสินค้า</th>
+            <th>ราคา</th>
+            <th>เวลา</th>
+            <th>จัดการ</th>
+        </tr>
+        `;
+
+        if (data.length === 0) {
+            table.innerHTML += `
+            <tr>
+                <td colspan="5" class="empty-state">
+                    <div>
+                        <div class="icon" style="font-size: 3rem; margin-bottom: 15px;">📭</div>
+                        <p>ยังไม่มีข้อมูลสินค้า</p>
+                        <p style="margin-top: 8px; opacity: 0.7;">กรุณาเพิ่มสินค้ารายการแรกของคุณ</p>
+                    </div>
+                </td>
+            </tr>
+            `;
+            return;
+        }
+
+        data.forEach(p => {
+            table.innerHTML += `
+            <tr class="new-item">
+                <td>${p.id}</td>
+                <td>${p.product_name}</td>
+                <td>฿${parseFloat(p.price).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td>
+                <td>${formatDateTime(p.created_at)}</td>
+                <td>
+                    <button onclick="editProduct(${p.id}, '${p.product_name.replace(/'/g, "\\'")}', ${p.price})" class="edit-btn"><span class="icon edit-icon"></span>แก้ไข</button>
+                    <button onclick="deleteProduct(${p.id})" class="delete-btn"><span class="icon delete-icon"></span>ลบ</button>
+                </td>
+            </tr>
+            `;
+        });
+    })
+    .catch(error => {
+        document.getElementById("productTable").innerHTML = `
+        <tr>
+            <td colspan="5" class="empty-state">
+                <div>
+                    <div class="icon" style="font-size: 3rem; margin-bottom: 15px;">⚠️</div>
+                    <p>ไม่สามารถโหลดข้อมูลได้</p>
+                    <p style="margin-top: 8px; opacity: 0.7;">${error.message}</p>
+                </div>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+function formatDateTime(dateTimeString) {
+    if (!dateTimeString) return "-";
+    
+    const date = new Date(dateTimeString);
+    if (isNaN(date.getTime())) return dateTimeString;
+    
+    return date.toLocaleString('th-TH', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    }).replace(/\//g, '-');
+}
+
+function addProduct() {
+    const name = document.getElementById("name").value.trim();
+    const price = document.getElementById("price").value.trim();
+    
+    if (!name) {
+        alert("กรุณากรอกชื่อสินค้า");
+        return;
+    }
+    
+    if (!price || isNaN(price) || parseFloat(price) <= 0) {
+        alert("กรุณากรอกราคาที่ถูกต้อง");
+        return;
+    }
+
+    fetch(api, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            product_name: name,
+            price: price
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        clearForm();
+        loadProducts();
+    })
+    .catch(error => {
+        alert("เกิดข้อผิดพลาดในการเพิ่มสินค้า: " + error.message);
+    });
+}
+
+function editProduct(id, name, price) {
+    document.getElementById("id").value = id;
+    document.getElementById("name").value = name;
+    document.getElementById("price").value = price;
+    
+    // Scroll to form for better UX
+    document.querySelector('.content').scrollIntoView({behavior: 'smooth'});
+}
+
+function updateProduct() {
+    const id = document.getElementById("id").value;
+    const name = document.getElementById("name").value.trim();
+    const price = document.getElementById("price").value.trim();
+    
+    if (!id) {
+        alert("ไม่พบ ID สินค้าที่ต้องการแก้ไข");
+        return;
+    }
+    
+    if (!name) {
+        alert("กรุณากรอกชื่อสินค้า");
+        return;
+    }
+    
+    if (!price || isNaN(price) || parseFloat(price) <= 0) {
+        alert("กรุณากรอกราคาที่ถูกต้อง");
+        return;
+    }
+
+    fetch(api, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            id: id,
+            product_name: name,
+            price: price
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        clearForm();
+        loadProducts();
+    })
+    .catch(error => {
+        alert("เกิดข้อผิดพลาดในการแก้ไขสินค้า: " + error.message);
+    });
+}
+
+function deleteProduct(id) {
+    if (!confirm("คุณแน่ใจหรือไม่ที่จะลบสินค้านี้?")) return;
+
+    fetch(api, {
+        method: "DELETE",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({id: id})
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        loadProducts();
+    })
+    .catch(error => {
+        alert("เกิดข้อผิดพลาดในการลบสินค้า: " + error.message);
+    });
+}
+
+function clearForm() {
+    document.getElementById("id").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+}
+
+// Initial load with loading indicator
+document.addEventListener('DOMContentLoaded', () => {
+    const table = document.getElementById("productTable");
+    table.innerHTML = `
+    <tr>
+        <td colspan="5" class="loading">กำลังโหลดข้อมูลสินค้า...</td>
+    </tr>
+    `;
+    loadProducts();
+});
+</script>
+
+</body>
+</html>
